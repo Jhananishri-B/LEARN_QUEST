@@ -164,7 +164,7 @@ async def get_current_user(request: Request, credentials: Optional[HTTPAuthoriza
 
 # ============ AUTH ROUTES ============
 @api_router.post("/auth/register")
-async def register(user_data: UserCreate):
+async def register(user_data: UserCreate, response: Response):
     # Check if user exists
     existing_user = await db.users.find_one({"email": user_data.email}, {"_id": 0})
     if existing_user:
@@ -189,6 +189,17 @@ async def register(user_data: UserCreate):
     await db.users.insert_one(user_doc)
     
     access_token = create_access_token(data={"sub": user_id})
+    
+    # Set httpOnly cookie
+    response.set_cookie(
+        key="session_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=ACCESS_TOKEN_EXPIRE_DAYS * 24 * 60 * 60,
+        path="/"
+    )
     
     user_doc.pop("password")
     return {"user": user_doc, "token": access_token}
