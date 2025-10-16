@@ -201,8 +201,18 @@ async def register(user_data: UserCreate, response: Response):
         path="/"
     )
     
-    user_doc.pop("password")
-    return {"user": user_doc, "token": access_token}
+    # Create clean response without MongoDB's _id
+    user_response = {
+        "id": user_doc["id"],
+        "username": user_doc["username"],
+        "email": user_doc["email"],
+        "xp": user_doc["xp"],
+        "level": user_doc["level"],
+        "streak": user_doc["streak"],
+        "profile_pic": user_doc["profile_pic"],
+        "created_at": user_doc["created_at"]
+    }
+    return {"user": user_response, "token": access_token}
 
 @api_router.post("/auth/login")
 async def login(user_data: UserLogin, response: Response):
